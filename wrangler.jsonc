@@ -1,0 +1,16 @@
+{
+  // Auslieferung der Webseite bei Cloudflare (Workers mit statischen Dateien).
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+
+  // Muss genauso heißen wie der Worker im Cloudflare-Dashboard.
+  "name": "kobel",
+
+  // Legt fest, nach welchem Stand der Cloudflare-Laufzeit sich der Worker verhält.
+  "compatibility_date": "2026-12-16",
+
+  // Kein "main": Es gibt keinen Server-Code, Cloudflare liefert nur Dateien aus.
+  "assets": {
+    // Das Spiel liegt direkt im Hauptordner. Was nicht ins Netz darf, steht in .assetsignore.
+    "directory": "./"
+  }
+}

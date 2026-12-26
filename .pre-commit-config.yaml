@@ -1,0 +1,43 @@
+# Einrichten:     pre-commit install
+# Alles prüfen:   pre-commit run --all-files
+# Aktualisieren:  pre-commit autoupdate
+minimum_pre_commit_version: "3.2.0"
+
+# Three.js, Schriften und Lizenztexte sind Fremdcode und bleiben unverändert
+exclude: ^(js/three.*|schrift/.*)$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-yaml
+      - id: check-xml
+        files: \.svg$
+
+  # Sucht nach versehentlich eingecheckten Passwörtern, Tokens und Schlüsseln
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Syntaxprüfung mit dem installierten Node. "commonjs" lehnt import/export ab:
+  # Das Spiel braucht klassische Skripte, sonst läuft es nicht per Doppelklick (file://).
+  - repo: local
+    hooks:
+      - id: js-syntax
+        name: JavaScript-Syntax (node --check)
+        language: system
+        entry: >-
+          bash -c 'rc=0; for f in "$@"; do
+          node --input-type=commonjs --check - < "$f" || { echo "Syntaxfehler in $f"; rc=1; };
+          done; exit $rc' --
+        files: \.js$

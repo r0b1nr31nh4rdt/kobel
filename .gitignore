@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+._*
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code: nur persönliche Einstellungen, der Rest darf ins Repo
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Geheimnisse
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cloudflare: lokale Zwischenablage und Geheimnisse von wrangler
+.wrangler/
+.dev.vars*
+
+# Node (falls später Werkzeuge dazukommen)
+node_modules/
+
+# Logs, Temporäres und Archive
+*.log
+*.tmp
+*.bak
+*.zip

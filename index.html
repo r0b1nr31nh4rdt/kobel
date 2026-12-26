@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kobel</title>
+<meta name="claude:search" content="Kobel ist ein 3D-Spiel im Browser, in dem man ein rotes Eichhörnchen aus der Verfolgerperspektive steuert. Man klettert auf Bäume, springt von Ast zu Ast, sammelt im Herbst Nüsse, vergräbt sie und muss sie im Winter unter dem Schnee wiederfinden. Bunter Herbstwald mit Bach, Garten, Fuchs, Katze, Häher und Habicht. Squirrel game, third-person, climbing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a2114">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* Schriften liegen im Ordner schrift/ (Bagel Fat One und Rubik, beide SIL Open Font License) */
+@font-face { font-family: Bagel; src: url(schrift/bagel-fat-one-latin-400-normal.woff2) format('woff2'); font-display: swap }
+@font-face { font-family: Rubik; src: url(schrift/rubik-latin-wght-normal.woff2) format('woff2'); font-weight: 300 900; font-display: swap }
+:root { --rinde: #2c1a11; --rinde-a: rgba(44,26,17,.78); --fell: #c9501c; --laub: #ffbe3d; --hell: #fff3df; --rot: #ff6a4d; --gut: #cfe58a;
+  --ol: max(14px, env(safe-area-inset-left)); --or: max(14px, env(safe-area-inset-right)); --oo: max(12px, env(safe-area-inset-top)); --ou: max(14px, env(safe-area-inset-bottom)); color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--rinde); color: var(--hell); font: 500 16px/1.45 Rubik, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none }
+canvas#bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none }
+h1, h2 { font-family: Bagel, Rubik, sans-serif; font-weight: 400; line-height: 1; margin: 0 }
+button { font: 600 17px/1.2 Rubik, sans-serif; border: 0; border-radius: 16px; padding: 14px 22px; min-height: 50px; cursor: pointer; color: var(--hell); background: rgba(255,243,223,.16); touch-action: manipulation }
+button.haupt { background: var(--laub); color: var(--rinde) }
+button:hover { filter: brightness(1.1) } button:active { transform: translateY(2px) } button:focus-visible { outline: 3px solid var(--hell); outline-offset: 3px }
+
+#laden { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center; padding: 24px; background: var(--rinde); font: 400 30px Bagel, sans-serif; color: var(--laub); transition: opacity .6s } #laden.weg { opacity: 0; pointer-events: none }
+#blende { position: fixed; inset: 0; background: #140a06; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 30 } #blende.an { opacity: 1 }
+#vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; box-shadow: inset 0 0 22vmin 4vmin rgba(190,30,10,.75) } #vignette.an { opacity: 1; animation: puls .7s infinite alternate } @keyframes puls { to { opacity: .55 } }
+
+/* Startbild: das Spiel selbst ist der Hintergrund */
+#titel { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: var(--oo) var(--or) var(--ou) max(6vw, var(--ol)); background: linear-gradient(90deg, rgba(38,18,8,.8), rgba(38,18,8,.45) 34%, transparent 60%) }
+#titel h1 { font-size: clamp(92px, 17vw, 230px); color: var(--laub); letter-spacing: -.02em; text-shadow: 0 .045em 0 #8a3110, 0 .07em .16em rgba(30,10,0,.5) }
+#titel p { margin: 0; max-width: 25em; font-size: 18px; text-wrap: pretty }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px }
+@media (orientation: portrait) { #titel { justify-content: flex-end; padding: 24px 22px calc(var(--ou) + 14px); background: linear-gradient(0deg, rgba(38,18,8,.94) 22%, rgba(38,18,8,.55) 46%, transparent 64%) } #titel h1 { font-size: 29vw } #titel .knoepfe { flex-direction: column } }
+
+/* Tafeln */
+.lage { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--oo) var(--or) var(--ou) var(--ol); background: rgba(25,12,6,.5); overflow: auto } .lage.unten { place-items: end center; background: linear-gradient(0deg, rgba(25,12,6,.7), transparent 60%) }
+.brett { width: min(560px, 100%); background: #3a2114; border-radius: 26px; padding: 26px; box-shadow: 0 18px 60px rgba(10,4,0,.5); display: grid; gap: 14px }
+.brett h2 { font-size: 40px; color: var(--laub) } .brett p { margin: 0; text-wrap: pretty } p.gut { color: var(--gut); font-weight: 600 } p.rot { color: #ffa08c }
+#pause .brett { width: min(860px, 100%); grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 12px 28px } #pause h2, #pause .knoepfe { grid-column: 1 } #pause .knoepfe { flex-direction: column; align-self: start } #pause h3 { font: 400 22px Bagel, sans-serif; margin: 0 }
+#pause .rechts { grid-column: 2; grid-row: 1 / span 3 }
+#funde { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px } #funde li { display: grid; font-size: 14px; line-height: 1.3; padding-left: 26px; position: relative; opacity: .82 } #funde li::before { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border: 2px solid var(--laub); transform: rotate(45deg); border-radius: 3px } #funde li.hat { opacity: 1 } #funde li.hat::before { background: var(--laub) }
+dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 14px; margin: 0; font-size: 14px } dt { color: var(--laub); font-weight: 600 } dd { margin: 0 } .touch dl { display: none }
+@media (max-width: 700px) { #pause .brett { grid-template-columns: minmax(0,1fr) } #pause .rechts { grid-column: 1; grid-row: auto } }
+#optionen label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px } #optionen input[type=range] { width: 52%; accent-color: var(--laub); height: 30px } #optionen input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--laub) } #optionen select { font: 500 16px Rubik, sans-serif; background: #573423; color: var(--hell); border: 0; border-radius: 10px; padding: 10px 12px; min-height: 44px } #optionen small { display: block; opacity: .75; font-size: 13px }
+
+/* Anzeige im Spiel */
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgba(20,8,0,.6) }
+#oben { position: absolute; left: var(--ol); top: var(--oo); width: min(248px, 58vw); background: var(--rinde-a); border-radius: 18px; padding: 11px 15px 13px; display: grid; gap: 7px; font-size: 15px; font-weight: 600 }
+.zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+#sonne { --t: 0; height: 24px; position: relative; overflow: hidden; border-bottom: 2px solid rgba(255,243,223,.3) } #sonne::before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--laub); box-shadow: 0 0 12px var(--laub); left: calc(var(--t) * (100% - 14px)); top: calc(24px - 4 * var(--t) * (1 - var(--t)) * 24px) }
+.balken { --b: 0; height: 9px; border-radius: 9px; background: rgba(255,243,223,.2); overflow: hidden } .balken::before { content: ''; display: block; height: 100%; width: calc(var(--b) * 100%); background: var(--laub); border-radius: 9px; transition: width .3s }
+#unten { position: absolute; left: 50%; bottom: var(--ou); transform: translateX(-50%); display: grid; justify-items: center; gap: 9px; width: min(420px, 90vw) }
+#maul { background: var(--rinde-a); border-radius: 18px; padding: 9px 14px; display: grid; grid-template-columns: auto 120px; gap: 4px 14px; align-items: center; font-size: 13px; font-weight: 600 }
+#slots { display: flex; gap: 6px } #slots i { width: 19px; height: 22px; border-radius: 50% 50% 48% 48%; border: 2px dashed rgba(255,243,223,.35) } #slots i.voll { border: 0; animation: plopp .3s } @keyframes plopp { 0% { transform: scale(.3) } 70% { transform: scale(1.25) } }
+#slots .eichel { background: linear-gradient(#6d5232 36%, #c8983f 36%); border-radius: 46% 46% 50% 50% } #slots .haselnuss { background: linear-gradient(#b56e33 72%, #e0c69a 72%) } #slots .buchecker { background: #8b5530; clip-path: polygon(50% 0, 100% 90%, 0 90%); border-radius: 0 } #slots .zapfen { background: repeating-linear-gradient(20deg, #a1703f 0 4px, #6e4925 4px 7px); border-radius: 50% 50% 40% 40% } #slots .walnuss { background: linear-gradient(90deg, #cda468 45%, #7e5a30 45% 55%, #cda468 55%) }
+#kraftBalken.balken::before { background: #ff8a3c } #kraftBalken.leer::before { background: var(--rot) }
+#aktion { --p: 0; background: linear-gradient(90deg, var(--laub) calc(var(--p) * 100%), var(--hell) 0); color: var(--rinde); text-shadow: none; border-radius: 14px; padding: 9px 15px; font-weight: 600; display: flex; gap: 10px; align-items: center } kbd { font: 700 13px Rubik, sans-serif; background: var(--rinde); color: var(--hell); border-radius: 6px; padding: 3px 8px } .touch kbd { display: none }
+#fressHinweis { background: var(--rinde-a); border-radius: 12px; padding: 6px 12px; font-size: 14px }
+#meldung { position: absolute; left: 50%; top: calc(var(--oo) + 6px); transform: translate(-50%, -14px); width: max-content; max-width: min(430px, calc(100vw - 660px)); background: var(--rinde-a); padding: 11px 18px; border-radius: 16px; text-align: center; font-weight: 600; opacity: 0; transition: .25s; text-wrap: balance } #meldung.an { opacity: 1; transform: translate(-50%, 0) } #meldung.rot { background: #a52a12 } #meldung.gut { color: var(--gut) }
+@media (max-width: 1000px) { #meldung { top: calc(var(--oo) + 132px); max-width: min(400px, 88vw) } }
+#ziel { position: absolute; right: calc(var(--or) + 64px); top: var(--oo); width: min(290px, 60vw); background: var(--rinde-a); border-radius: 18px; padding: 12px 16px; font-size: 14px; line-height: 1.35 } #ziel b { display: block; font-size: 17px; color: var(--laub) }
+@media (orientation: portrait) { #meldung { top: calc(var(--oo) + 236px) } #gross { top: 38% } #ziel { right: auto; left: var(--ol); top: calc(var(--oo) + 122px); width: min(290px, 72vw) } }
+@media (max-height: 460px) { #oben { width: 200px; padding: 7px 12px 9px; gap: 4px; font-size: 13px } #sonne { height: 18px } #ziel { font-size: 13px; padding: 8px 12px } #meldung { top: calc(var(--oo) + 84px) } .brett { padding: 16px 20px; gap: 9px } .brett h2 { font-size: 30px } #titel h1 { font-size: 100px } #titel { gap: 10px } #titel p { font-size: 15px } }
+#gross { position: absolute; left: 0; right: 0; top: 32%; text-align: center; opacity: 0; padding: 0 20px } #gross.an { animation: gross 4.2s } @keyframes gross { 0% { opacity: 0; transform: scale(.9) } 10%, 78% { opacity: 1; transform: none } 100% { opacity: 0 } } #grossT { font: 400 clamp(44px, 8vw, 84px)/1 Bagel, sans-serif; color: var(--laub); text-shadow: 0 .04em 0 #8a3110, 0 2px 14px rgba(20,8,0,.6) } #grossU { font-size: 19px; font-weight: 600; margin-top: 8px }
+.weg { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; font-size: 13px; font-weight: 600 } .weg svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 3px rgba(20,8,0,.6)) } .weg.warn { color: #ffd0c4 }
+.flieg { position: absolute; font-weight: 700; color: var(--laub); transform: translate(-50%, -100%); animation: flieg 1.1s forwards } @keyframes flieg { to { transform: translate(-50%, -320%); opacity: 0 } }
+#kPause { position: absolute; right: var(--or); top: var(--oo); pointer-events: auto; width: 50px; padding: 0; background: var(--rinde-a); display: grid; place-items: center } #kPause svg { width: 20px }
+
+/* Touch */
+#stab { position: fixed; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; border: 3px solid rgba(255,243,223,.45); background: rgba(44,26,17,.25); pointer-events: none; display: grid; place-items: center } #stab i { width: 54px; height: 54px; border-radius: 50%; background: rgba(255,243,223,.75) }
+#tasten button { position: fixed; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--rinde-a); touch-action: none } #tasten button.an { background: var(--laub); color: var(--rinde) } #tasten svg { width: 46%; height: 46% }
+#tSprung { right: calc(var(--or) + 14px); bottom: calc(var(--ou) + 22px); width: 90px; height: 90px } #tAktion { right: calc(var(--or) + 116px); bottom: calc(var(--ou) + 14px); width: 68px; height: 68px } #tFressen { right: calc(var(--or) + 30px); bottom: calc(var(--ou) + 126px); width: 60px; height: 60px }
+.links #tSprung { right: auto; left: calc(var(--ol) + 14px) } .links #tAktion { right: auto; left: calc(var(--ol) + 116px) } .links #tFressen { right: auto; left: calc(var(--ol) + 30px) }
+@media (orientation: portrait) { .touch #unten { bottom: calc(var(--ou) + 232px) } } .touch #aktion { font-size: 15px; pointer-events: auto; min-height: 44px }
+@media (prefers-reduced-motion: reduce) { #vignette.an, .flieg, #slots i.voll { animation: none } }
+</style>
+</head>
+<body>
+<canvas id="bild" aria-label="Spielfeld"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" hidden>
+  <div id="oben"><div class="zeile"><span id="tagText"></span></div><div id="sonne"></div><span id="vorratText"></span><div class="balken" id="vorratBalken"></div></div>
+  <div id="ziel" hidden><b id="zielT"></b><span id="zielU"></span></div>
+  <button id="kPause" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div class="weg" id="wegKobel" hidden><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#7a4a28" stroke="#ffbe3d" stroke-width="3"/><circle cx="13" cy="14" r="5" fill="#2c1a11"/></svg><span></span></div>
+  <div class="weg warn" id="wegHaeher" hidden><svg viewBox="0 0 26 26"><path d="M13 2 25 23H1Z" fill="#2f7fd0"/><path d="M13 9v7M13 19v1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span></span></div>
+  <div class="weg warn" id="wegJaeger" hidden><svg viewBox="0 0 26 26"><path d="M13 2 25 23H1Z" fill="#d8331a"/><path d="M13 9v7M13 19v1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span></span></div>
+  <div id="meldung" role="status"></div>
+  <div id="gross"><div id="grossT"></div><div id="grossU"></div></div>
+  <div id="unten">
+    <div id="aktion" hidden><kbd id="aktTaste">E</kbd><span id="aktText"></span></div>
+    <div id="fressHinweis" hidden><kbd>F</kbd> Nuss fressen</div>
+    <div id="maul"><span>Im Maul</span><span>Kraft</span><div id="slots"></div><div class="balken" id="kraftBalken"></div></div>
+  </div>
+</div>
+<div id="tasten" hidden>
+  <button id="tSprung" aria-label="Springen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-8 7 8M12 5v15"/></svg></button>
+  <button id="tAktion" aria-label="Aktion" hidden><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="4.5" cy="10.5" r="2.3"/><circle cx="9.3" cy="6" r="2.4"/><circle cx="14.7" cy="6" r="2.4"/><circle cx="19.5" cy="10.5" r="2.3"/></svg></button>
+  <button id="tFressen" aria-label="Fressen" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9c0-4 4-6 8-6s8 2 8 6z"/><path d="M5.5 11h13c0 5-3 10-6.500 11-3.500-1-6.500-6-6.500-11z"/></svg></button>
+</div>
+<div id="stab" hidden><i></i></div>
+
+<main id="titel" hidden>
+  <h1>Kobel</h1>
+  <p>Du bist ein Eichhörnchen. Sammle bis zum Winter genug Nüsse und merk dir, wo du sie vergräbst.</p>
+  <div class="knoepfe"><button id="kWeiter" class="haupt" hidden></button><button id="kNeu" class="haupt">Losspielen</button><button id="kOptTitel">Einstellungen</button></div>
+</main>
+
+<div class="lage" id="tafel" hidden><section class="brett"><h2 id="tafelT"></h2><div id="tafelZ" style="display:grid;gap:9px"></div><div class="knoepfe" id="tafelK"></div></section></div>
+
+<div class="lage" id="pause" hidden><section class="brett">
+  <h2>Pause</h2>
+  <div class="knoepfe"><button id="kFortsetzen" class="haupt">Weiterspielen</button><button id="kOptPause">Einstellungen</button><button id="kTitel">Zum Titelbild</button></div>
+  <dl><dt>W A S D</dt><dd>laufen, am Stamm klettern</dd><dt>Leertaste</dt><dd>springen, halten zum Gleiten</dd><dt>Umschalt</dt><dd>rennen (kostet Kraft)</dd><dt>E, Mausklick</dt><dd>graben, einlagern, schlafen</dd><dt>F</dt><dd>Nuss fressen</dd><dt>Mausrad</dt><dd>Kamera näher, weiter</dd></dl>
+  <div class="rechts"><h3>Fundstücke</h3><ul id="funde"></ul></div>
+</section></div>
+
+<div class="lage" id="optionen" hidden><section class="brett">
+  <h2>Einstellungen</h2>
+  <label>Geräusche <input type="range" id="oTon" min="0" max="1" step=".05"></label>
+  <label>Musik <input type="range" id="oMusik" min="0" max="1" step=".05"></label>
+  <label>Kameratempo <input type="range" id="oMaus" min=".3" max="2.5" step=".1"></label>
+  <label><span>Ohne Feinde<small>Kein Fuchs, keine Katze, kein Habicht. Der Häher bleibt.</small></span><input type="checkbox" id="oFrieden"></label>
+  <label>Kamera hoch und runter umkehren <input type="checkbox" id="oInv"></label>
+  <label><span>Linkshänder<small>Tauscht die Seiten bei Touch-Steuerung.</small></span><input type="checkbox" id="oHand"></label>
+  <label><span>Grafik<small id="oGrafikH" hidden>Fell, Laub und Schatten ändern sich beim nächsten Laden.</small></span><select id="oGrafik"><option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch">Hoch</option></select></label>
+  <div class="knoepfe"><button id="kOptZu" class="haupt">Fertig</button></div>
+</section></div>
+
+<div id="blende"></div>
+<div id="laden">Der Wald wächst …</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/01-grundlagen.js"></script>
+<script src="js/02-klang.js"></script>
+<script src="js/03-texturen.js"></script>
+<script src="js/04-gelaende.js"></script>
+<script src="js/05-baeume.js"></script>
+<script src="js/06-welt.js"></script>
+<script src="js/07-tiere.js"></script>
+<script src="js/08-spieler.js"></script>
+<script src="js/09-gegner.js"></script>
+<script src="js/10-spiel.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Diese Dateien lädt Cloudflare nicht hoch. Schreibweise wie in .gitignore.
+# Neue interne Dateien hier eintragen, sonst sind sie öffentlich abrufbar.
+# Die Lizenztexte in js/ und schrift/ bleiben absichtlich online: Sie müssen
+# zusammen mit Three.js und den Schriften ausgeliefert werden.
+
+# Interne Notizen und Claude Code
+CLAUDE.md
+CLAUDE.local.md
+README.md
+.claude
+
+# Git und Prüfungen vor dem Commit
+.git
+.gitignore
+.pre-commit-config.yaml
+
+# Cloudflare
+.assetsignore
+wrangler.jsonc
+.wrangler
+
+# Node
+node_modules
+
+# Geheimnisse
+.env*
+.dev.vars*
+*.pem
+*.key
+
+# Editoren, macOS, Temporäres und Archive
+.vscode
+.idea
+.DS_Store
+._*
+*.swp
+*~
+*.log
+*.tmp
+*.bak
+*.zip
