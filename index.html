@@ -33,6 +33,7 @@ button:hover { filter: brightness(1.1) } button:active { transform: translateY(2
 #titel h1 { font-size: clamp(92px, 17vw, 230px); color: var(--laub); letter-spacing: -.02em; text-shadow: 0 .045em 0 #8a3110, 0 .07em .16em rgba(30,10,0,.5) }
 #titel p { margin: 0; max-width: 25em; font-size: 18px; text-wrap: pretty }
 .knoepfe { display: flex; flex-wrap: wrap; gap: 10px }
+#recht { display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 14px } #recht a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; opacity: .85; text-underline-offset: 3px } #recht a:hover { opacity: 1 } #recht a:focus-visible { outline: 3px solid var(--hell); outline-offset: 2px; border-radius: 4px }
 @media (orientation: portrait) { #titel { justify-content: flex-end; padding: 24px 22px calc(var(--ou) + 14px); background: linear-gradient(0deg, rgba(38,18,8,.94) 22%, rgba(38,18,8,.55) 46%, transparent 64%) } #titel h1 { font-size: 29vw } #titel .knoepfe { flex-direction: column } }
 
 /* Tafeln */
@@ -108,6 +109,7 @@ dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 14px; ma
   <h1>Kobel</h1>
   <p>Du bist ein Eichhörnchen. Sammle bis zum Winter genug Nüsse und merk dir, wo du sie vergräbst.</p>
   <div class="knoepfe"><button id="kWeiter" class="haupt" hidden></button><button id="kNeu" class="haupt">Losspielen</button><button id="kOptTitel">Einstellungen</button></div>
+  <nav id="recht" aria-label="Rechtliches"><a href="https://why-software-is-different.de/impressum/" target="_blank" rel="noopener">Impressum</a><a href="https://why-software-is-different.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></nav>
 </main>
 
 <div class="lage" id="tafel" hidden><section class="brett"><h2 id="tafelT"></h2><div id="tafelZ" style="display:grid;gap:9px"></div><div class="knoepfe" id="tafelK"></div></section></div>
